@@ -1,7 +1,7 @@
 // ============================================================
 // GANTI tulisan di bawah dengan URL Web App Apps Script (berakhiran /exec)
 // ============================================================
-var API_URL = 'PASTE_URL_EXEC_DI_SINI';
+var API_URL = 'https://script.google.com/macros/s/AKfycbyj3Ntid3bGSc2-1d8Wk2q5eRQxWnO-f5JyFGAHM3UStJQHgN_1ZDOiIU1-sJxXYVQP/exec';
 
 (function () {
   'use strict';
