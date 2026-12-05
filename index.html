@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Absensi QR Siswa</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== KEPALA: JUDUL, TANGGAL, JAM ===== -->
+  <div class="topbar">
+    <p class="judul">Absensi QR Siswa Kelas XII F5 &bull; F6 &bull; F7</p>
+    <p class="sub" id="subJudul">Memuat...</p>
+    <div class="waktu">
+      <div>
+        <div class="tgl" id="tgl">-</div>
+        <span class="chip abu" id="chipStatus">Memuat status...</span>
+      </div>
+      <div class="jam" id="jam">--:--:--</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button id="tabGuru" class="aktif" data-tab="guru">Guru</button>
+    <button id="tabAdmin" data-tab="admin">Admin</button>
+  </div>
+
+  <div class="wadah">
+
+    <!-- ================= HALAMAN GURU ================= -->
+    <div id="halGuru">
+
+      <div class="kartu">
+        <label for="pilihGuru">Nama guru</label>
+        <select id="pilihGuru"><option value="">- pilih nama guru -</option></select>
+      </div>
+
+      <div id="infoSesi" class="info abu">Pilih nama guru untuk melihat sesi mengajar Anda.</div>
+
+      <!-- Area absensi (tampil jika ada sesi aktif) -->
+      <div id="areaAbsen" class="sembunyi">
+
+        <div class="kartu mt">
+          <p class="sesi-judul" id="sesiJudul">-</p>
+          <p class="sesi-meta" id="sesiMeta">-</p>
+          <div class="pilih-sesi" id="pilihSesi"></div>
+        </div>
+
+        <div class="kartu">
+          <h3>Scan QR Siswa</h3>
+          <div class="kamera-box" id="kameraBox">
+            <video id="video" playsinline muted></video>
+            <div class="bingkai"></div>
+          </div>
+          <div class="aksi-kamera">
+            <button class="btn hijau" id="btnKamera">Buka Kamera</button>
+            <button class="btn abu" id="btnFoto">Foto QR</button>
+            <input type="file" id="inputFoto" accept="image/*" capture="environment" class="sembunyi">
+          </div>
+          <div class="hasil-scan" id="hasilScan"></div>
+          <p class="kecil-abu mt" style="text-align:center">
+            Kamera tidak mau terbuka? Pakai tombol <b>Foto QR</b> atau absen manual di daftar bawah.
+          </p>
+        </div>
+
+        <div class="kartu">
+          <h3>Daftar Siswa &amp; Absen Manual</h3>
+          <div class="rekap" id="rekapSesi"></div>
+          <div class="legenda">H = Hadir &bull; I = Izin &bull; S = Sakit &bull; A = Alfa &bull; C = Cabut.
+            Alfa &amp; Cabut membuat siswa otomatis <b>diblokir</b>.</div>
+          <div id="listSiswa"></div>
+        </div>
+      </div>
+
+      <div class="kartu mt" id="kartuJadwal">
+        <h3>Jadwal Mengajar Hari Ini</h3>
+        <div id="jadwalHariIni" class="kecil-abu">-</div>
+      </div>
+    </div>
+
+    <!-- ================= HALAMAN ADMIN ================= -->
+    <div id="halAdmin" class="sembunyi">
+
+      <!-- Login -->
+      <div id="formLogin" class="kartu">
+        <h3>Login Admin</h3>
+        <label for="inUser">Username</label>
+        <input type="text" id="inUser" autocomplete="username" autocapitalize="none">
+        <label for="inPass" class="mt">Password</label>
+        <input type="password" id="inPass" autocomplete="current-password">
+        <div class="mt"><button class="btn besar" id="btnLogin">Masuk</button></div>
+        <div id="pesanLogin" class="info merah mt sembunyi"></div>
+      </div>
+
+      <!-- Panel admin -->
+      <div id="panelAdmin" class="sembunyi">
+        <div class="sub-tabs">
+          <button data-sub="pengaturan" class="aktif">Pengaturan</button>
+          <button data-sub="blokir">Blokir</button>
+          <button data-sub="rekap">Rekap</button>
+          <button data-sub="kartu">Kartu QR</button>
+          <button id="btnLogout">Keluar</button>
+        </div>
+
+        <!-- Pengaturan -->
+        <div id="sub-pengaturan">
+          <div class="kartu">
+            <h3>Status Absensi QR</h3>
+            <div id="statusAdmin" class="info abu">Memuat...</div>
+            <div class="baris mt">
+              <div><button class="btn hijau besar" id="btnBuka">BUKA Absensi Hari Ini</button></div>
+              <div><button class="btn merah besar" id="btnTutup">TUTUP Absensi</button></div>
+            </div>
+            <p class="kecil-abu mt">
+              Absensi yang dibuka hanya berlaku untuk hari ini dan otomatis tertutup besok.
+              Saat hari libur cukup jangan dibuka, maka tidak ada siswa yang menjadi alfa.
+            </p>
+          </div>
+          <div class="kartu">
+            <h3>Proses Alfa Otomatis</h3>
+            <p class="kecil-abu" style="margin-top:0">
+              Siswa yang belum tercatat setelah sebuah sesi selesai otomatis Alfa dan diblokir
+              (sesi yang tidak diabsen guru sama sekali dilewati). Proses ini berjalan sendiri
+              lewat trigger; tombol ini untuk menjalankannya sekarang.
+            </p>
+            <button class="btn" id="btnProsesAlfa">Proses Sekarang</button>
+          </div>
+        </div>
+
+        <!-- Blokir -->
+        <div id="sub-blokir" class="sembunyi">
+          <div class="kartu">
+            <h3>Siswa Diblokir</h3>
+            <div id="listBlokir" class="scroll-x">-</div>
+          </div>
+          <div class="kartu">
+            <h3>Blokir Manual</h3>
+            <label for="selBlokir">Siswa</label>
+            <select id="selBlokir"></select>
+            <label for="inAlasan" class="mt">Alasan</label>
+            <input type="text" id="inAlasan" placeholder="Contoh: melanggar tata tertib">
+            <div class="mt"><button class="btn merah" id="btnBlokirManual">Blokir Siswa</button></div>
+          </div>
+        </div>
+
+        <!-- Rekap -->
+        <div id="sub-rekap" class="sembunyi">
+          <div class="kartu">
+            <h3>Rekap Absensi</h3>
+            <div class="baris">
+              <div><label for="rkTanggal">Tanggal</label><input type="date" id="rkTanggal"></div>
+              <div><label for="rkKelas">Kelas</label>
+                <select id="rkKelas">
+                  <option value="SEMUA">Semua kelas</option>
+                  <option value="XII.F5">XII.F5</option>
+                  <option value="XII.F6">XII.F6</option>
+                  <option value="XII.F7">XII.F7</option>
+                </select></div>
+            </div>
+            <div class="mt"><button class="btn" id="btnRekap">Tampilkan</button></div>
+            <div class="rekap mt" id="rekapAdmin"></div>
+            <div class="scroll-x" id="tabelRekap"></div>
+          </div>
+        </div>
+
+        <!-- Kartu QR -->
+        <div id="sub-kartu" class="sembunyi">
+          <div class="kartu no-print">
+            <h3>Kartu QR Siswa</h3>
+            <div class="baris">
+              <div><label for="kqKelas">Kelas</label>
+                <select id="kqKelas">
+                  <option value="XII.F5">XII.F5</option>
+                  <option value="XII.F6">XII.F6</option>
+                  <option value="XII.F7">XII.F7</option>
+                  <option value="SEMUA">Semua kelas</option>
+                </select></div>
+            </div>
+            <div class="mt">
+              <button class="btn" id="btnBuatKartu">Buat Kartu</button>
+              <button class="btn abu" id="btnCetak">Cetak</button>
+            </div>
+            <p class="kecil-abu mt">Jika tombol Cetak tidak bereaksi, tekan Ctrl + P di browser.</p>
+          </div>
+          <div id="areaKartu" class="grid-kartu"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Jendela konfirmasi -->
+  <div class="modal-latar" id="modalLatar">
+    <div class="modal">
+      <p id="modalTeks"></p>
+      <div class="aksi">
+        <button class="btn abu" id="modalBatal">Batal</button>
+        <button class="btn" id="modalYa">Ya</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
